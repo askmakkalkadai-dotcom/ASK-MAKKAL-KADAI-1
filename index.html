@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASK மக்கள் கடை</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7f2;color:#222}
+header{background:#087b39;color:white;padding:20px 15px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.top{padding:15px;text-align:center}
+.search{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.categories{display:flex;gap:8px;overflow:auto;padding:10px}
+.categories button{white-space:nowrap;border:0;background:#e0f2e5;color:#087b39;padding:11px 16px;border-radius:20px;font-weight:bold}
+.categories button.active{background:#087b39;color:white}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
+.product{background:white;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 7px #ddd}
+.product .emoji{font-size:48px}
+.product h3{margin:7px 0}
+.product p{margin:6px;color:#087b39;font-weight:bold}
+.product button,.checkout{background:#087b39;color:white;border:0;padding:11px;border-radius:8px;font-weight:bold;width:100%}
+.cart{margin:15px;padding:15px;background:white;border-radius:12px}
+.cart h2{color:#087b39}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eee;padding:10px 0}
+.qty button{padding:5px 10px;border:0;background:#e0f2e5;border-radius:5px}
+.total{font-size:20px;font-weight:bold;margin:15px 0}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:15px}
+footer{text-align:center;background:#087b39;color:white;padding:18px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🥬 ASK மக்கள் கடை</h1>
+<p>தரமான காய்கறிகள் மற்றும் பழங்கள்</p>
+<p>உங்கள் வீட்டு வாசலுக்கே டெலிவரி!</p>
+</header>
+
+<div class="top">
+<input class="search" id="search" placeholder="பொருட்களைத் தேடுங்கள்..." oninput="showProducts()">
+</div>
+
+<div class="categories">
+<button class="active" onclick="setCategory('அனைத்தும்',this)">அனைத்தும்</button>
+<button onclick="setCategory('காய்கறிகள்',this)">🥕 காய்கறிகள்</button>
+<button onclick="setCategory('பழங்கள்',this)">🍎 பழங்கள்</button>
+</div>
+
+<div class="products" id="products"></div>
+
+<section class="cart">
+<h2>🛒 உங்கள் கார்ட்</h2>
+<div id="cartItems">பொருட்கள் எதுவும் சேர்க்கப்படவில்லை.</div>
+<div class="total" id="total">மொத்தம்: ₹0</div>
+
+<h3>வாடிக்கையாளர் விவரங்கள்</h3>
+<input id="customer" placeholder="உங்கள் பெயர்">
+<input id="phone" placeholder="மொபைல் எண்" type="tel">
+<textarea id="address" placeholder="முகவரி"></textarea>
+
+<select id="delivery">
+<option value="வீட்டு டெலிவரி">வீட்டு டெலிவரி</option>
+<option value="கடையில் நேரடியாக வாங்குதல்">கடையில் நேரடியாக வாங்குதல்</option>
+</select>
+
+<button class="checkout" onclick="orderNow()">
+WhatsApp மூலம் ஆர்டர் செய்யுங்கள்
+</button>
+</section>
+
+<footer>
+<strong>ASK மக்கள் கடை</strong>
+<p>நன்றி! மீண்டும் வருக!</p>
+</footer>
+
+<script>
+const productsList = [
+ {id:1,name:"தக்காளி",price:40,unit:"1 கிலோ",emoji:"🍅",category:"காய்கறிகள்"},
+ {id:2,name:"வெங்காயம்",price:50,unit:"1 கிலோ",emoji:"🧅",category:"காய்கறிகள்"},
+ {id:3,name:"உருளைக்கிழங்கு",price:40,unit:"1 கிலோ",emoji:"🥔",category:"காய்கறிகள்"},
+ {id:4,name:"கேரட்",price:60,unit:"1 கிலோ",emoji:"🥕",category:"காய்கறிகள்"},
+ {id:5,name:"வாழைக்காய்",price:40,unit:"1 கிலோ",emoji:"🍌",category:"காய்கறிகள்"},
+ {id:6,name:"கத்தரிக்காய்",price:40,unit:"1 கிலோ",emoji:"🍆",category:"காய்கறிகள்"},
+ {id:7,name:"ஆப்பிள்",price:180,unit:"1 கிலோ",emoji:"🍎",category:"பழங்கள்"},
+ {id:8,name:"வாழைப்பழம்",price:60,unit:"1 டஜன்",emoji:"🍌",category:"பழங்கள்"},
+ {id:9,name:"ஆரஞ்சு",price:100,unit:"1 கிலோ",emoji:"🍊",category:"பழங்கள்"},
+ {id:10,name:"திராட்சை",price:120,unit:"1 கிலோ",emoji:"🍇",category:"பழங்கள்"},
+ {id:11,name:"மாம்பழம்",price:100,unit:"1 கிலோ",emoji:"🥭",category:"பழங்கள்"},
+ {id:12,name:"மாதுளை",price:160,unit:"1 கிலோ",emoji:"🍎",category:"பழங்கள்"}
+];
+
+let cart = [];
+let category = "அனைத்தும்";
+
+function setCategory(value,button){
+ category=value;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ showProducts();
+}
+
+function showProducts(){
+ let search=document.getElementById("search").value.toLowerCase();
+ let filtered=productsList.filter(p=>
+ (category==="அனைத்தும்"||p.category===category)&&
+ p.name.toLowerCase().includes(search)
+ );
+ document.getElementById("products").innerHTML=filtered.map(p=>`
+ <div class="product">
+ <div class="emoji">${p.emoji}</div>
+ <h3>${p.name}</h3>
+ <p>₹${p.price} / ${p.unit}</p>
+ <button onclick="addCart(${p.id})">கார்ட்டில் சேர்க்க</button>
+ </div>`).join("");
+}
+
+function addCart(id){
+ let item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({...productsList.find(p=>p.id===id),qty:1});
+ showCart();
+}
+
+function changeQty(id,change){
+ let item=cart.find(x=>x.id===id);
+ if(!item)return;
+ item.qty+=change;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ showCart();
+}
+
+function showCart(){
+ let html="";
+ cart.forEach(p=>{
+ html+=`<div class="cart-item">
+ <div>${p.name}<br>₹${p.price} × ${p.qty}</div>
+ <div class="qty">
+ <button onclick="changeQty(${p.id},-1)">−</button>
+ ${p.qty}
+ <button onclick="changeQty(${p.id},1)">+</button>
+ </div>
+ <b>₹${p.price*p.qty}</b>
+ </div>`;
+ });
+ document.getElementById("cartItems").innerHTML=
+ html||"பொருட்கள் எதுவும் சேர்க்கப்படவில்லை.";
+ let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ document.getElementById("total").innerText="மொத்தம்: ₹"+total;
+}
+
+function orderNow(){
+ if(cart.length===0){
+ alert("முதலில் பொருட்களை கார்ட்டில் சேருங்கள்.");
+ return;
+ }
+ let name=document.getElementById("customer").value.trim();
+ let phone=document.getElementById("phone").value.trim();
+ let address=document.getElementById("address").value.trim();
+ let delivery=document.getElementById("delivery").value;
+
+ if(!name||!phone||!address){
+ alert("பெயர், மொபைல் எண், முகவரி ஆகியவற்றை நிரப்புங்கள்.");
+ return;
+ }
+
+ let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ let message="*ASK மக்கள் கடை - புதிய ஆர்டர்*%0A%0A";
+ message+="பெயர்: "+encodeURIComponent(name)+"%0A";
+ message+="மொபைல்: "+encodeURIComponent(phone)+"%0A";
+ message+="முகவரி: "+encodeURIComponent(address)+"%0A";
+ message+="வாங்கும் முறை: "+encodeURIComponent(delivery)+"%0A%0A";
+ message+="*பொருட்கள்:*%0A";
+
+ cart.forEach(p=>{
+ message+=encodeURIComponent(p.name)+" - "+p.qty+" × ₹"+p.price+" = ₹"+(p.qty*p.price)+"%0A";
+ });
+ message+="%0Aமொத்தம்: ₹"+total;
+
+ const shopWhatsApp="918825527966";
+ window.open("https://wa.me/"+shopWhatsApp+"?text="+message,"_blank");
+}
+
+showProducts();
+showCart();
+</script>
+</body>
+</html>
