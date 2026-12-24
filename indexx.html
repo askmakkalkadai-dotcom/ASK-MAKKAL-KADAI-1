@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASK மக்கள் கடை</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7f3;color:#222}
+header{background:#087b3e;color:white;text-align:center;padding:22px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+h2{text-align:center;color:#087b3e}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px}
+.item{background:white;border-radius:12px;padding:15px;text-align:center;box-shadow:0 2px 7px #ddd}
+.item .emoji{font-size:45px}
+.item h3{margin:8px 0}
+.price{color:#087b3e;font-weight:bold}
+button{background:#087b3e;color:white;border:0;padding:11px 16px;border-radius:7px;font-size:15px}
+.cart{background:white;margin:14px;padding:18px;border-radius:12px}
+footer{text-align:center;background:#087b3e;color:white;padding:18px;margin-top:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🥬 ASK மக்கள் கடை</h1>
+<p>தரமான காய்கறிகள் மற்றும் பழங்கள்</p>
+<p>உங்கள் வீட்டிற்கே விரைவான டெலிவரி</p>
+</header>
+
+<h2>எங்கள் பொருட்கள்</h2>
+
+<div class="products">
+<div class="item">
+<div class="emoji">🍅</div>
+<h3>தக்காளி</h3>
+<p class="price">₹40 / கிலோ</p>
+<button onclick="add('தக்காளி',40)">சேர்க்க</button>
+</div>
+
+<div class="item">
+<div class="emoji">🥔</div>
+<h3>உருளைக்கிழங்கு</h3>
+<p class="price">₹35 / கிலோ</p>
+<button onclick="add('உருளைக்கிழங்கு',35)">சேர்க்க</button>
+</div>
+
+<div class="item">
+<div class="emoji">🧅</div>
+<h3>வெங்காயம்</h3>
+<p class="price">₹40 / கிலோ</p>
+<button onclick="add('வெங்காயம்',40)">சேர்க்க</button>
+</div>
+
+<div class="item">
+<div class="emoji">🍌</div>
+<h3>வாழைப்பழம்</h3>
+<p class="price">₹50 / டஜன்</p>
+<button onclick="add('வாழைப்பழம்',50)">சேர்க்க</button>
+</div>
+</div>
+
+<div class="cart">
+<h2>🛒 உங்கள் கூடை</h2>
+<div id="cart">பொருட்கள் எதுவும் சேர்க்கப்படவில்லை</div>
+<h3 id="total">மொத்தம்: ₹0</h3>
+<button onclick="order()">WhatsApp மூலம் ஆர்டர் செய்யுங்கள்</button>
+</div>
+
+<footer>
+ASK மக்கள் கடை<br>
+நன்றி! மீண்டும் வருக!
+</footer>
+
+<script>
+let items=[];
+function add(name,price){
+items.push({name,price});
+show();
+}
+function show(){
+document.getElementById('cart').innerHTML=
+items.map(x=>x.name+' - ₹'+x.price).join('<br>');
+document.getElementById('total').innerText=
+'மொத்தம்: ₹'+items.reduce((s,x)=>s+x.price,0);
+}
+function order(){
+if(!items.length){alert('முதலில் பொருட்களைச் சேர்க்கவும்');return;}
+let msg='ASK மக்கள் கடை ஆர்டர்:%0A'+
+items.map(x=>x.name+' - ₹'+x.price).join('%0A')+
+'%0Aமொத்தம்: ₹'+items.reduce((s,x)=>s+x.price,0);
+alert('WhatsApp எண்ணை அடுத்த கட்டத்தில் இணைப்போம்.');
+}
+</script>
+</body>
+</html>
