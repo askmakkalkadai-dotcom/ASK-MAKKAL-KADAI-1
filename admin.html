@@ -1,1 +1,208 @@
 
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15803d">
+  <title>ASK மக்கள் கடை - Admin Login</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f0fdf4;
+      color: #17351f;
+    }
+    .container {
+      max-width: 420px;
+      margin: 55px auto;
+      padding: 24px;
+    }
+    .card {
+      background: white;
+      padding: 28px 22px;
+      border-radius: 18px;
+      box-shadow: 0 5px 25px #00000012;
+      text-align: center;
+    }
+    .logo { font-size: 48px; }
+    h1 { color: #15803d; margin: 8px 0; }
+    h2 { font-size: 21px; }
+    .sub { color: #64748b; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 9px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #15803d;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; }
+    .logout { background: #dc2626; }
+    #message { color: #dc2626; font-size: 14px; }
+    #dashboard { display: none; }
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #64748b;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="card" id="login">
+      <div class="logo">🥬🧺</div>
+      <h1>ASK மக்கள் கடை</h1>
+      <h2>ADMIN LOGIN</h2>
+      <p class="sub">கடை நிர்வாகி உள்நுழைவு</p>
+
+      <form id="loginForm">
+        <input id="email" type="email"
+          placeholder="Admin Email" required autocomplete="username">
+
+        <input id="password" type="password"
+          placeholder="Password" required autocomplete="current-password">
+
+        <button id="loginBtn" type="submit">LOGIN</button>
+      </form>
+      <p id="message" role="alert"></p>
+    </div>
+
+    <div class="card" id="dashboard">
+      <div class="logo">🥬</div>
+      <h1>ASK மக்கள் கடை</h1>
+      <h2>Admin Dashboard</h2>
+      <p>வரவேற்கிறோம், கடை நிர்வாகி!</p>
+      <p id="adminEmail"></p>
+      <p class="sub">உங்கள் நிர்வாக உள்நுழைவு வெற்றிகரமாக உள்ளது.</p>
+      <button class="logout" id="logoutBtn">LOGOUT</button>
+    </div>
+
+    <footer>ASK மக்கள் கடை © 2026</footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+
+    import {
+      getAuth, signInWithEmailAndPassword,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    import {
+      getFirestore, doc, getDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    // உங்கள் Firebase Web App Config-ஐ இங்கே இடவும்
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginBox = document.getElementById("login");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+    const loginBtn = document.getElementById("loginBtn");
+
+    async function checkAdmin(user) {
+      try {
+        const adminRef = doc(db, "admins", user.uid);
+        const adminSnap = await getDoc(adminRef);
+
+        if (!adminSnap.exists() ||
+            adminSnap.data().role !== "admin") {
+          await signOut(auth);
+          message.textContent =
+            "இந்தக் கணக்கிற்கு Admin அனுமதி இல்லை.";
+          return;
+        }
+
+        loginBox.style.display = "none";
+        dashboard.style.display = "block";
+        document.getElementById("adminEmail").textContent =
+          user.email;
+      } catch (error) {
+        await signOut(auth);
+        message.textContent =
+          "சரிபார்க்க முடியவில்லை. Firebase அமைப்பைச் சரிபார்க்கவும்.";
+        console.error(error);
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        await checkAdmin(user);
+      } else {
+        loginBox.style.display = "block";
+        dashboard.style.display = "none";
+      }
+    });
+
+    document.getElementById("loginForm")
+      .addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = "";
+        loginBtn.disabled = true;
+        loginBtn.textContent = "சரிபார்க்கப்படுகிறது...";
+
+        try {
+          const email =
+            document.getElementById("email").value.trim();
+          const password =
+            document.getElementById("password").value;
+
+          await signInWithEmailAndPassword(
+            auth, email, password
+          );
+        } catch (error) {
+          const errors = {
+            "auth/invalid-credential":
+              "Email அல்லது Password தவறாக உள்ளது.",
+            "auth/invalid-email":
+              "சரியான Email முகவரியை உள்ளிடவும்.",
+            "auth/too-many-requests":
+              "பலமுறை முயற்சி செய்துள்ளீர்கள். சிறிது நேரம் கழித்து முயற்சிக்கவும்."
+          };
+
+          message.textContent =
+            errors[error.code] || "Login செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "LOGIN";
+        }
+      });
+
+    document.getElementById("logoutBtn")
+      .addEventListener("click", async () => {
+        await signOut(auth);
+      });
+  </script>
+</body>
+</html>
+
